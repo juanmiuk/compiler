@@ -39,9 +39,9 @@ def translate(path, options=""):
     return work / (path.stem + ".c")
 
 
-def compile(csource, cc, optimization="-O2", extra_sources=()):
+def compile(csource, cc, optimization="-O2", extra_sources=(), flags=()):
     executable = work / (csource.stem + "-" + cc + optimization)
-    result = run([cc, optimization, "-fno-strict-aliasing", "-DVOC_MAIN_PROGRAM=1",
+    result = run([cc, optimization, "-fno-strict-aliasing", *flags, "-DVOC_MAIN_PROGRAM=1",
                   "-idirafter", str(image / args.model / "include"), csource, *extra_sources,
                   image / "lib" / ("libvoc-O" + args.model + ".a"),
                   *(["-ldl"] if sys.platform.startswith("linux") else []), "-lm", "-o", executable])
@@ -256,8 +256,10 @@ for name, body, options in (
     csource = translate(module(name, body), options)
     if options == "n":
         assert "__NIL(" not in csource.read_text() and "__NIL_AT(" not in csource.read_text(), csource
+    # The store through a known-NIL pointer is undefined behaviour in C; without this flag
+    # gcc/clang -O2 replace it with a trap (SIGILL) that bypasses the runtime SIGSEGV handler.
     for cc in compilers:
-        result = run([compile(csource, cc)])
+        result = run([compile(csource, cc, flags=() if cc == "tcc" else ("-fno-delete-null-pointer-checks",))])
         assert result.returncode == 128 + signal.SIGSEGV, (name, cc, result)
         assert result.stderr == "Fatal error: invalid memory access (SIGSEGV).\n", result
         assert "Halt(-10)" not in result.stdout + result.stderr, result
