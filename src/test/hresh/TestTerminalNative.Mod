@@ -13,6 +13,10 @@ MODULE TestTerminalNative;
   PROCEDURE -A0Native3 '#ifndef _NETBSD_SOURCE';
   PROCEDURE -A0Native4 '#define _NETBSD_SOURCE 1';
   PROCEDURE -A0Native5 '#endif';
+  (* macOS hides PENDIN under _XOPEN_SOURCE unless _DARWIN_C_SOURCE is set. *)
+  PROCEDURE -A0Darwin '#ifndef _DARWIN_C_SOURCE';
+  PROCEDURE -A0Darwin1 '#define _DARWIN_C_SOURCE 1';
+  PROCEDURE -A0Darwin2 '#endif';
   PROCEDURE -AInclude '#include <fcntl.h>';
   PROCEDURE -AInclude1 '#include <stdlib.h>';
   PROCEDURE -AInclude2 '#include <unistd.h>';
