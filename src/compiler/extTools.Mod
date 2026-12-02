@@ -348,6 +348,11 @@ PROCEDURE LinkMain*(VAR moduleName: ARRAY OF CHAR; statically: BOOLEAN; addition
     OpenMPFlags(cmd, TRUE);
 
 
+    IF (Configuration.os = "darwin") & ~statically THEN
+      (* Reserve header space for the longer library path written by install_name_tool below *)
+      Strings.Append(" -Wl,-headerpad_max_install_names ", cmd)
+    END;
+
     IF (~statically) OR ~(Configuration.os = "darwin") THEN
       Strings.Append(Configuration.linkflags,      cmd);
       Strings.Append(OPM.LibraryDir,               cmd);
