@@ -813,15 +813,22 @@ Especially Length would become fairly complex.
   END WriteLInt;
 
   PROCEDURE WriteSet* (VAR R: Rider; x: SET);
-    VAR b: ARRAY 4 OF CHAR; i: LONGINT;
+    VAR b: ARRAY 4 OF CHAR; i, j, k, n: LONGINT;
   BEGIN
     IF SIZE(SET) = SIZE(INTEGER) THEN
       i := SYSTEM.VAL(INTEGER, x);
+      b[0] := CHR(i); b[1] := CHR(i DIV 100H); b[2] := CHR(i DIV 10000H); b[3] := CHR(i DIV 1000000H);
     ELSE
-      i := SYSTEM.VAL(LONGINT, x);  (* same byte width: endian-neutral reinterpret *)
+      (* Each byte is built from its bits: SYSTEM.VAL(LONGINT, x) would read past a 32-bit SET
+         where LONGINT is 64 bits, and a 32-bit sum would overflow for bit 31 *)
+      FOR j := 0 TO 3 DO
+        n := 0;
+        FOR k := 0 TO 7 DO
+          IF 8 * j + k IN x THEN n := n + ASH(1, k) END
+        END;
+        b[j] := CHR(n)
+      END
     END;
-
-    b[0] := CHR(i); b[1] := CHR(i DIV 100H); b[2] := CHR(i DIV 10000H); b[3] := CHR(i DIV 1000000H);
     WriteBytes(R, b, 4);
   END WriteSet;
 
