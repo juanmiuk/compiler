@@ -19,6 +19,6 @@ test:
 	cd "$(BUILD)" && $(ENV) "$(VOC)" -Fsfm -O$(MODEL) "$(ROOT)/src/test/reals/TestRealLiterals.Mod"
 	$(ENV) "$(BUILD)/TestRealLiterals"
 	$(ENV) sh "$(ROOT)/src/tools/make/python.sh" "$(ROOT)/src/test/reals/check-literals.py" --voc "$(VOC)" --work "$(BUILD)/literals" --model $(MODEL)
-	$(CC) $(CFLAGS) -I"$(VOCROOT)/$(MODEL)/include" "$(ROOT)/src/test/reals/NativeOracle.c" \
+	$(CC) $(CFLAGS) -idirafter "$(VOCROOT)/$(MODEL)/include" "$(ROOT)/src/test/reals/NativeOracle.c" \
 	  -L"$(VOCLIBDIR)" -l$(ONAME)-O$(MODEL) $(LDFLAGS) -lm -o "$(BUILD)/NativeOracle"
 	$(ENV) "$(BUILD)/NativeOracle"

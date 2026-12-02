@@ -42,7 +42,7 @@ def translate(path, options=""):
 def compile(csource, cc, optimization="-O2", extra_sources=()):
     executable = work / (csource.stem + "-" + cc + optimization)
     result = run([cc, optimization, "-fno-strict-aliasing", "-DVOC_MAIN_PROGRAM=1",
-                  "-I" + str(image / args.model / "include"), csource, *extra_sources,
+                  "-idirafter", str(image / args.model / "include"), csource, *extra_sources,
                   image / "lib" / ("libvoc-O" + args.model + ".a"),
                   *(["-ldl"] if sys.platform.startswith("linux") else []), "-lm", "-o", executable])
     assert result.returncode == 0, result.stdout + result.stderr

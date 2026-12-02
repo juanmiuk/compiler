@@ -53,7 +53,8 @@ def main():
     include = image / args.model / "include"
 
     for cc in compilers:
-        common = [cc, "-O0", "-fno-strict-aliasing", "-DVOC_MAIN_PROGRAM=1", "-I" + str(include)]
+        # -idirafter: voc's Time.h would otherwise shadow <time.h> on case-insensitive file systems
+        common = [cc, "-O0", "-fno-strict-aliasing", "-DVOC_MAIN_PROGRAM=1", "-idirafter", str(include)]
         libraries = [archive, *(["-ldl"] if sys.platform.startswith("linux") else []), "-lm"]
         probe = work / ("StackBoundsProbe-" + cc)
         result = run([*common, source / "StackBoundsProbe.c", *libraries, "-o", probe])

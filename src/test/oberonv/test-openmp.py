@@ -147,7 +147,7 @@ if args.benchmark:
              sources / "ParallelArrays.Mod"])
         executable = work / ("ParallelArrays-" + mode)
         run([cc, "-O3", "-fno-strict-aliasing", *(["-fopenmp"] if mode == "cpu" else []),
-             "-I" + str(image / args.model / "include"), work / "ParallelArrays.c",
+             "-idirafter", str(image / args.model / "include"), work / "ParallelArrays.c",
              image / "lib" / ("libvoc-O" + args.model + ".a"),
              *(["-ldl"] if sys.platform.startswith("linux") else []), "-lm", "-o", executable])
         for threads in ((1, 2, 4) if mode == "cpu" else (1,)):

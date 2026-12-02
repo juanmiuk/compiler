@@ -114,7 +114,7 @@ for mode in (("jP",) if args.cpu else ("j",)):
     run([voc, "-O" + args.model, "-sSFm" + mode, source / "TestAllStrict.Mod"])
     executable = work / ("TestAllStrict-" + mode)
     run([*compiler, "-O2", "-fno-strict-aliasing", *(["-fopenmp"] if mode == "jP" else []),
-         "-DVOC_MAIN_PROGRAM=1", "-I" + str(image / args.model / "include"),
+         "-DVOC_MAIN_PROGRAM=1", "-idirafter", str(image / args.model / "include"),
          work / "TestAllStrict.c", image / "lib" / ("libvoc-O" + args.model + ".a"),
          *(["-ldl"] if sys.platform.startswith("linux") else []), "-lm", "-o", executable])
     for threads in ((1, 2, 4) if mode == "jP" else (1,)):

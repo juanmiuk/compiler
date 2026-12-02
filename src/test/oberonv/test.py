@@ -53,7 +53,7 @@ assert compilers, "no C compiler found"
 for cc in compilers:
     executable = work / ("TestAll-" + cc)
     run([cc, "-O2", *(["-fopenmp"] if args.cpu else []), "-fno-strict-aliasing", "-DVOC_MAIN_PROGRAM=1",
-         "-I" + str(headers), work / "TestAll.c",
+         "-idirafter", str(headers), work / "TestAll.c",
          library, *(["-ldl"] if sys.platform.startswith("linux") else []),
          "-lm", "-o", executable])
     for threads in ((1, 2, 4) if args.cpu else (1,)):
@@ -146,17 +146,17 @@ for name, bounds in (("Below", "-1 .. 0"), ("Above", "15 .. 16")):
     run([voc, language, path])
     for cc in compilers:
         executable = work / ("Bounds" + name + "-" + cc)
-        run([cc, *(["-fopenmp"] if args.cpu else []), "-DVOC_MAIN_PROGRAM=1", "-I" + str(headers),
+        run([cc, *(["-fopenmp"] if args.cpu else []), "-DVOC_MAIN_PROGRAM=1", "-idirafter", str(headers),
              work / ("Bounds" + name + ".c"), library,
              *(["-ldl"] if sys.platform.startswith("linux") else []), "-lm", "-o", executable])
         assert "Halt(-2)" in run([executable], success=False,
                                   extra_env={"OMP_NUM_THREADS": "4", "OMP_DYNAMIC": "FALSE"})
 
 if args.cpu:
-    output = run([compilers[0], "-I" + str(headers), "-c", work / "TestAll.c"], success=False)
+    output = run([compilers[0], "-idirafter", str(headers), "-c", work / "TestAll.c"], success=False)
     assert "OpenMP CPU output requires" in output
     if shutil.which("tcc"):
-        output = run(["tcc", "-I" + str(headers), "-c", work / "TestAll.c"], success=False)
+        output = run(["tcc", "-idirafter", str(headers), "-c", work / "TestAll.c"], success=False)
         assert "OpenMP CPU output requires" in output
 
 print(str(len(invalid) + 3) + " invalid ALL cases rejected")
@@ -168,7 +168,7 @@ assert ("#pragma omp parallel for" in generated) == args.cpu
 for cc in compilers:
     executable = work / ("TestMultiAll-" + cc)
     run([cc, "-O2", *(["-fopenmp"] if args.cpu else []), "-fno-strict-aliasing", "-DVOC_MAIN_PROGRAM=1",
-         "-I" + str(headers), work / "TestMultiAll.c", library,
+         "-idirafter", str(headers), work / "TestMultiAll.c", library,
          *(["-ldl"] if sys.platform.startswith("linux") else []), "-lm", "-o", executable])
     for threads in ((1, 2, 4) if args.cpu else (1,)):
         assert "multidimensional ALL tests passed" in run([executable], extra_env={
@@ -202,7 +202,7 @@ for name, ranges in (
     run([voc, language, path])
     for cc in compilers:
         executable = work / ("MultiBounds" + name + "-" + cc)
-        run([cc, *(["-fopenmp"] if args.cpu else []), "-DVOC_MAIN_PROGRAM=1", "-I" + str(headers),
+        run([cc, *(["-fopenmp"] if args.cpu else []), "-DVOC_MAIN_PROGRAM=1", "-idirafter", str(headers),
              work / ("MultiBounds" + name + ".c"), library,
              *(["-ldl"] if sys.platform.startswith("linux") else []), "-lm", "-o", executable])
         assert "Halt(-2)" in run([executable], success=False,
